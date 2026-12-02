@@ -47,6 +47,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/public/website/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/super-admin/company-logo/**").permitAll()
                         .requestMatchers("/api/profile-photo/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/announcement-image/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                         .requestMatchers("/api/admin/website/**").hasAnyRole("MASTER_ADMIN", "COMPANY_ADMIN", "HR")
@@ -61,6 +62,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/attendance/**", "/api/payslip/**", "/api/payroll/my", "/api/assets/my")
                         .hasAnyRole("MASTER_ADMIN", "COMPANY_ADMIN", "HR", "EMPLOYEE")
                         .requestMatchers("/api/payroll/**", "/api/assets/**")
+                        .hasAnyRole("MASTER_ADMIN", "COMPANY_ADMIN", "HR")
+                        .requestMatchers(HttpMethod.GET, "/api/announcements/**")
+                        .hasAnyRole("MASTER_ADMIN", "COMPANY_ADMIN", "HR", "EMPLOYEE")
+                        .requestMatchers("/api/announcements/**")
                         .hasAnyRole("MASTER_ADMIN", "COMPANY_ADMIN", "HR")
                         .requestMatchers("/api/leaves/**", "/api/expenses/**", "/api/files/**", "/api/holidays/**",
                                 "/api/shifts/**")

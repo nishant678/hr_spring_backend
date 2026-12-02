@@ -33,6 +33,10 @@ public class FileStorageServiceImpl implements FileStorageService {
             "mp4", "avi", "mov", "mkv", "webm"
     );
 
+    private static final Set<String> IMAGE_EXTENSIONS = Set.of(
+            "jpg", "jpeg", "png", "gif", "bmp", "webp"
+    );
+
     @PostConstruct
     public void init() {
         uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
@@ -74,6 +78,19 @@ public class FileStorageServiceImpl implements FileStorageService {
 
     @Override
     public String storeProfilePhoto(MultipartFile file, Long companyId) {
+        return storeInSubdir(file, companyId, "profiles", ALLOWED_EXTENSIONS);
+    }
+
+    @Override
+    public String storeAnnouncementImage(MultipartFile file, Long companyId) {
+        return storeInSubdir(file, companyId, "announcements", IMAGE_EXTENSIONS);
+    }
+
+    private String storeInSubdir(
+            MultipartFile file,
+            Long companyId,
+            String folder,
+            Set<String> allowedExtensions) {
         String originalFilename = StringUtils.cleanPath(file.getOriginalFilename());
         if (originalFilename.isBlank()) {
             throw new BadRequestException("File name is empty");
@@ -85,17 +102,17 @@ public class FileStorageServiceImpl implements FileStorageService {
             extension = originalFilename.substring(dotIndex + 1).toLowerCase();
         }
 
-        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+        if (!allowedExtensions.contains(extension)) {
             throw new BadRequestException("File type not allowed: " + extension);
         }
 
         String storedFilename = UUID.randomUUID() + "." + extension;
-        Path companyDir = uploadPath.resolve("profiles").resolve(String.valueOf(companyId));
+        Path companyDir = uploadPath.resolve(folder).resolve(String.valueOf(companyId));
         try {
             Files.createDirectories(companyDir);
             Path targetPath = companyDir.resolve(storedFilename);
             Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
-            return "profiles/" + companyId + "/" + storedFilename;
+            return folder + "/" + companyId + "/" + storedFilename;
         } catch (IOException e) {
             throw new RuntimeException("Could not store file " + storedFilename, e);
         }

@@ -9,6 +9,8 @@ public interface FileStorageService {
 
     String storeProfilePhoto(MultipartFile file, Long companyId);
 
+    String storeAnnouncementImage(MultipartFile file, Long companyId);
+
     Resource loadFile(String filename);
 
     String getFileUrl(String filename);

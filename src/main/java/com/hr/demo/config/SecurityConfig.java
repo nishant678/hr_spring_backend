@@ -57,6 +57,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/departments/**").hasAnyRole("MASTER_ADMIN", "COMPANY_ADMIN")
                         .requestMatchers("/api/designations/**").hasAnyRole("MASTER_ADMIN", "COMPANY_ADMIN")
                         .requestMatchers("/api/hr/**").hasAnyRole("MASTER_ADMIN", "COMPANY_ADMIN", "HR")
+                        .requestMatchers(HttpMethod.PUT, "/api/employee/profile").hasAnyRole("COMPANY_ADMIN", "EMPLOYEE")
                         .requestMatchers("/api/employee/**")
                         .hasAnyRole("MASTER_ADMIN", "COMPANY_ADMIN", "HR", "EMPLOYEE")
                         .requestMatchers("/api/attendance/**", "/api/payslip/**", "/api/payroll/my", "/api/assets/my")

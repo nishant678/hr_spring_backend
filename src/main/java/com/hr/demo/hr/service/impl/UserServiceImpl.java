@@ -4,6 +4,7 @@ import com.hr.demo.domain.company.CompanyStatus;
 import com.hr.demo.domain.user.Role;
 import com.hr.demo.hr.dto.AddCompanyUserRequest;
 import com.hr.demo.hr.dto.UpdateCompanyUserRequest;
+import com.hr.demo.hr.dto.UpdateOwnProfileRequest;
 import com.hr.demo.exceptions.ResourceNotFoundException;
 import com.hr.demo.exceptions.BadRequestException;
 import com.hr.demo.exceptions.UnauthorizedException;
@@ -326,6 +327,19 @@ public class UserServiceImpl implements UserService {
         response.setAssets(assetRepository.findByAssignedTo_IdOrderByCreatedAtDesc(user.getId())
                 .stream().map(AssignedAssetResponse::new).toList());
         return response;
+    }
+
+    @Override
+    @Transactional
+    public UserResponse updateOwnProfile(Long userId, UpdateOwnProfileRequest request) {
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        user.setFirstName(request.firstName().strip());
+        if (request.lastName() != null) user.setLastName(request.lastName().strip());
+        if (request.phone() != null) user.setPhone(request.phone().strip());
+        if (request.currentAddress() != null) user.setCurrentAddress(request.currentAddress().strip());
+        if (request.permanentAddress() != null) user.setPermanentAddress(request.permanentAddress().strip());
+        return getUserProfile(userId);
     }
 
     @Override

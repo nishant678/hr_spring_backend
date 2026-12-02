@@ -14,5 +14,6 @@ public interface UserService {
     UserResponse getCompanyUser(Long id);
     UserResponse getUserProfile(Long id);
     UserResponse updateProfilePhoto(Long userId, MultipartFile file);
+    UserResponse updateCompanyUserPhoto(Long id, MultipartFile file);
     List<UserResponse> getCompanyUsers();
 }

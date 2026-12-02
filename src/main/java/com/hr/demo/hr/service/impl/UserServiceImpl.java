@@ -223,7 +223,9 @@ public class UserServiceImpl implements UserService {
         user.setPanNumber(request.getPanNumber());
         user.setAadhaarNumber(request.getAadhaarNumber());
         user.setPassportNumber(request.getPassportNumber());
-        user.setProfilePhoto(request.getProfilePhoto());
+        if (request.getProfilePhoto() != null) {
+            user.setProfilePhoto(request.getProfilePhoto());
+        }
         user.setEmail(request.getEmail());
         user.setPhone(request.getPhone());
         user.setDepartment(department);
@@ -354,6 +356,22 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
 
         return getUserProfile(user.getId());
+    }
+
+    @Override
+    @Transactional
+    public UserResponse updateCompanyUserPhoto(Long id, MultipartFile file) {
+        UserEntity admin = getCurrentAdmin();
+        CompanyEntity company = getAdminCompany(admin);
+
+        UserEntity user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (user.getCompany() == null || !user.getCompany().getId().equals(company.getId())) {
+            throw new UnauthorizedException("User does not belong to your company");
+        }
+
+        return updateProfilePhoto(id, file);
     }
 
     @Override

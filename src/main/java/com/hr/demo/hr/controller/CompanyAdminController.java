@@ -13,9 +13,11 @@ import com.hr.demo.hr.repository.UserRepository;
 import com.hr.demo.hr.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 import java.util.List;
@@ -60,6 +62,14 @@ public class CompanyAdminController {
     public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable Long id) {
         userService.deleteCompanyUser(id);
         return ResponseEntity.ok(new ApiResponse<>(true, "User deleted", null));
+    }
+
+    @PostMapping(value = "/users/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<UserResponse>> uploadUserPhoto(
+            @PathVariable Long id,
+            @RequestParam("image") MultipartFile image) {
+        var response = userService.updateCompanyUserPhoto(id, image);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Profile photo updated", response));
     }
 
     @GetMapping("/company")

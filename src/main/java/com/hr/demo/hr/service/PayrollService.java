@@ -11,11 +11,11 @@ public interface PayrollService {
 
     List<PayrollResponse> getPayrollRecords(Long companyId, int year, int month);
 
-    PayrollResponse getPayrollRecord(Long payrollId);
+    PayrollResponse getPayrollRecord(Long companyId, Long payrollId);
 
     PayrollResponse getMyPayrollRecord(Long userId, int year, int month);
 
-    PayrollResponse markAsPaid(Long payrollId);
+    PayrollResponse markAsPaid(Long companyId, Long payrollId);
 
     PayrollSummaryResponse getSummary(Long companyId, int year, int month);
 }

@@ -10,6 +10,8 @@ import java.util.Optional;
 @Repository
 public interface PayrollRepository extends JpaRepository<PayrollEntity, Long> {
 
+    Optional<PayrollEntity> findByIdAndCompany_Id(Long id, Long companyId);
+
     List<PayrollEntity> findByCompany_IdAndYearAndMonthOrderByUser_IdAsc(Long companyId, int year, int month);
 
     Optional<PayrollEntity> findByUser_IdAndYearAndMonth(Long userId, int year, int month);

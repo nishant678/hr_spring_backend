@@ -2,10 +2,14 @@ package com.hr.demo.hr.repository;
 import com.hr.demo.domain.company.CompanyStatus;
 import com.hr.demo.domain.user.SubscriptionPlan;
 import com.hr.demo.hr.entity.CompanyEntity;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -17,6 +21,10 @@ import java.util.Optional;
  */
 @Repository
 public interface CompanyRepository extends JpaRepository<CompanyEntity, Long>, JpaSpecificationExecutor<CompanyEntity> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select company from CompanyEntity company where company.id = :id")
+    Optional<CompanyEntity> findByIdForPayrollUpdate(@Param("id") Long id);
 
     // ================= CREATE VALIDATION =================
 

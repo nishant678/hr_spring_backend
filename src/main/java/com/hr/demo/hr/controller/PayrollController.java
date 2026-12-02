@@ -62,7 +62,7 @@ public class PayrollController {
 
     @GetMapping("/api/payroll/{id}")
     public ResponseEntity<ApiResponse<PayrollResponse>> getPayrollRecord(@PathVariable Long id) {
-        return ResponseEntity.ok(new ApiResponse<>(true, "Payroll record fetched", payrollService.getPayrollRecord(id)));
+        return ResponseEntity.ok(new ApiResponse<>(true, "Payroll record fetched", payrollService.getPayrollRecord(currentCompanyId(), id)));
     }
 
     @GetMapping("/api/payroll/my")
@@ -78,6 +78,6 @@ public class PayrollController {
 
     @PutMapping("/api/payroll/{id}/pay")
     public ResponseEntity<ApiResponse<PayrollResponse>> markAsPaid(@PathVariable Long id) {
-        return ResponseEntity.ok(new ApiResponse<>(true, "Payroll marked as paid", payrollService.markAsPaid(id)));
+        return ResponseEntity.ok(new ApiResponse<>(true, "Payroll marked as paid", payrollService.markAsPaid(currentCompanyId(), id)));
     }
 }

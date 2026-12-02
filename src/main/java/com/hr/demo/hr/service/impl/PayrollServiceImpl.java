@@ -37,8 +37,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     public List<PayrollResponse> processPayroll(Long companyId, int year, int month) {
-        CompanyEntity company = companyRepository.findById(companyId)
-                .orElseThrow(() -> new ResourceNotFoundException("Company not found"));
+        CompanyEntity company = lockCompanyForPayroll(companyId);
 
         List<UserEntity> employees = userRepository.findByCompany_Id(companyId);
         if (employees.isEmpty()) {
@@ -50,9 +49,12 @@ public class PayrollServiceImpl implements PayrollService {
         LocalDate monthEnd = monthStart.withDayOfMonth(monthStart.lengthOfMonth());
         String monthName = getMonthName(month);
 
-        // Delete existing payroll records for this month to allow reprocessing
         List<PayrollEntity> existing = payrollRepository.findByCompany_IdAndYearAndMonthOrderByUser_IdAsc(companyId, year, month);
+        if (existing.stream().anyMatch(record -> "PAID".equals(record.getStatus()))) {
+            throw new BadRequestException("Payroll cannot be reprocessed after a record has been marked paid");
+        }
         payrollRepository.deleteAll(existing);
+        payrollRepository.flush();
 
         List<PayrollResponse> responses = new ArrayList<>();
 
@@ -103,12 +105,13 @@ public class PayrollServiceImpl implements PayrollService {
             BigDecimal esi = proRataGross.compareTo(BigDecimal.valueOf(21000)) <= 0
                     ? proRataGross.multiply(BigDecimal.valueOf(0.0075)).setScale(2, RoundingMode.HALF_UP)
                     : BigDecimal.ZERO;
-            BigDecimal professionalTax = BigDecimal.valueOf(200).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal professionalTax = proRataGross.signum() > 0 ? new BigDecimal("200.00") : new BigDecimal("0.00");
             BigDecimal tds = BigDecimal.ZERO;
             BigDecimal totalDeductions = pf.add(esi).add(professionalTax).add(tds);
 
             BigDecimal netPay = proRataGross.subtract(totalDeductions).setScale(2, RoundingMode.HALF_UP);
-            String netPayInWords = "Rupees " + NumberToWords.convert(netPay.longValue()) + " Only";
+            String netPayInWords = (netPay.signum() < 0 ? "Minus Rupees " : "Rupees ")
+                    + NumberToWords.convert(netPay.abs().longValue()) + " Only";
 
             PayrollEntity payroll = PayrollEntity.builder()
                     .company(company).user(emp)
@@ -141,8 +144,8 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @Transactional(readOnly = true)
-    public PayrollResponse getPayrollRecord(Long payrollId) {
-        PayrollEntity entity = payrollRepository.findById(payrollId)
+    public PayrollResponse getPayrollRecord(Long companyId, Long payrollId) {
+        PayrollEntity entity = payrollRepository.findByIdAndCompany_Id(payrollId, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll record not found"));
         return new PayrollResponse(entity);
     }
@@ -157,13 +160,20 @@ public class PayrollServiceImpl implements PayrollService {
     }
 
     @Override
-    public PayrollResponse markAsPaid(Long payrollId) {
-        PayrollEntity entity = payrollRepository.findById(payrollId)
+    public PayrollResponse markAsPaid(Long companyId, Long payrollId) {
+        lockCompanyForPayroll(companyId);
+        PayrollEntity entity = payrollRepository.findByIdAndCompany_Id(payrollId, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll record not found"));
+        if ("PAID".equals(entity.getStatus())) return new PayrollResponse(entity);
         entity.setStatus("PAID");
         entity.setPaidDate(LocalDate.now());
         payrollRepository.save(entity);
         return new PayrollResponse(entity);
+    }
+
+    private CompanyEntity lockCompanyForPayroll(Long companyId) {
+        return companyRepository.findByIdForPayrollUpdate(companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Company not found"));
     }
 
     @Override

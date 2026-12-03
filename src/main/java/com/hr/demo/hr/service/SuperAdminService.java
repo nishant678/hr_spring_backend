@@ -1,5 +1,6 @@
 package com.hr.demo.hr.service;
 
+import com.hr.demo.hr.dto.OfficeLocationRequest;
 import com.hr.demo.hr.dto.CreateCompanyRequest;
 import com.hr.demo.hr.dto.SubscriptionPageResponse;
 import com.hr.demo.hr.dto.UpgradeCompanyPlanRequest;
@@ -22,5 +23,7 @@ public interface SuperAdminService {
     CompanyResponse deactivateCompany(Long companyId);
 
     CompanyResponse activateCompany(Long companyId);
+    CompanyResponse updateOfficeLocation(Long companyId, OfficeLocationRequest request);
+
     CompanyResponse updatePermissions(Long companyId, boolean faceVerificationAttendance, Boolean task);
 }

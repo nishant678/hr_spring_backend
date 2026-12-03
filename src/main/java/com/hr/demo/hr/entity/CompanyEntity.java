@@ -5,12 +5,14 @@ import com.hr.demo.domain.company.IndustryType;
 import com.hr.demo.domain.user.SubscriptionPlan;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
+@DynamicUpdate
 @Table(name = "companies")
 @Getter
 @Setter
@@ -76,6 +78,9 @@ public class CompanyEntity {
     @Builder.Default
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean taskEnabled = false;
+    private Double officeLatitude;
+    private Double officeLongitude;
+    private Integer officeRadiusMeters;
     private Boolean autoEmailReports; // Auto-send attendance reports
 
     @Enumerated(EnumType.STRING)

@@ -40,6 +40,9 @@ public class CompanyResponse {
     private String currency;
     private Boolean attendanceMandatory;
     private boolean faceVerificationAttendance;
+    private Double officeLatitude;
+    private Double officeLongitude;
+    private Integer officeRadiusMeters;
     private boolean taskEnabled;
     private Boolean autoEmailReports;
 

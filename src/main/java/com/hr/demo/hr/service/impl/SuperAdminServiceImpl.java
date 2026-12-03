@@ -1,5 +1,6 @@
 package com.hr.demo.hr.service.impl;
 
+import com.hr.demo.hr.dto.OfficeLocationRequest;
 import com.hr.demo.domain.company.CompanyStatus;
 import com.hr.demo.domain.user.Role;
 import com.hr.demo.domain.user.SubscriptionPlan;
@@ -188,6 +189,9 @@ public class SuperAdminServiceImpl implements SuperAdminService {
                 .attendanceMandatory(company.getAttendanceMandatory())
                 .faceVerificationAttendance(company.isFaceVerificationAttendance())
                 .taskEnabled(company.isTaskEnabled())
+                .officeLatitude(company.getOfficeLatitude())
+                .officeLongitude(company.getOfficeLongitude())
+                .officeRadiusMeters(company.getOfficeRadiusMeters())
                 .autoEmailReports(company.getAutoEmailReports())
                 .status(company.getStatus())
                 .industryType(company.getIndustryType())
@@ -240,6 +244,18 @@ public class SuperAdminServiceImpl implements SuperAdminService {
     @Transactional(readOnly = true)
     public List<CompanyResponse> getAllCompanies() {
         return companyRepository.findAllByOrderByIdDesc().stream().map(this::mapToResponse).toList();
+    }
+
+    @Override
+    @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = "superAdminCompanies", allEntries = true)
+    public CompanyResponse updateOfficeLocation(Long companyId, OfficeLocationRequest request) {
+        CompanyEntity company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new com.hr.demo.exceptions.ResourceNotFoundException("Company not found"));
+        company.setOfficeLatitude(request.officeLatitude());
+        company.setOfficeLongitude(request.officeLongitude());
+        company.setOfficeRadiusMeters(request.officeRadiusMeters());
+        return mapToResponse(company);
     }
 
     @Override

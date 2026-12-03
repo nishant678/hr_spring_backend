@@ -44,6 +44,8 @@ public class AttendanceServiceImpl implements AttendanceService {
         UserEntity user = findUser(userId);
         CompanyEntity company = findCompany(companyId);
 
+        validateOfficeLocation(company, latitude, longitude);
+
         LocalDate today = LocalDate.parse(date);
         LocalTime now = LocalTime.parse(checkInTime, DateTimeFormatter.ofPattern("HH:mm:ss"));
 
@@ -69,6 +71,30 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         attendanceRepository.save(attendance);
         return new AttendanceResponse(attendance);
+    }
+
+    private void validateOfficeLocation(CompanyEntity company, Double latitude, Double longitude) {
+        Integer radius = company.getOfficeRadiusMeters();
+        if (radius == null) {
+            return;
+        }
+        if (latitude == null || longitude == null
+                || !Double.isFinite(latitude) || !Double.isFinite(longitude)
+                || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+            throw new BadRequestException("Enable GPS and allow location access to check in.");
+        }
+
+        double officeLatitude = Math.toRadians(company.getOfficeLatitude());
+        double employeeLatitude = Math.toRadians(latitude);
+        double halfLatitudeDelta = Math.sin((employeeLatitude - officeLatitude) / 2);
+        double halfLongitudeDelta = Math.sin(Math.toRadians(longitude - company.getOfficeLongitude()) / 2);
+        double haversine = halfLatitudeDelta * halfLatitudeDelta
+                + Math.cos(officeLatitude) * Math.cos(employeeLatitude)
+                * halfLongitudeDelta * halfLongitudeDelta;
+        double distanceMeters = 2 * 6_371_000 * Math.asin(Math.sqrt(Math.min(1, haversine)));
+        if (distanceMeters > radius) {
+            throw new BadRequestException("You are outside the office check-in radius (" + radius + " m).");
+        }
     }
 
     @Override

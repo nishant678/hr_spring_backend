@@ -1,5 +1,6 @@
 package com.hr.demo.hr.controller;
 
+import com.hr.demo.hr.dto.OfficeLocationRequest;
 import com.hr.demo.config.OpenApiConfig;
 import com.hr.demo.reaponse.CompanyResponse;
 import com.hr.demo.hr.dto.CreateCompanyRequest;
@@ -57,6 +58,12 @@ public class SuperAdminController {
     public CompanyResponse updatePermissions(@PathVariable Long id,
             @Valid @RequestBody com.hr.demo.hr.dto.CompanyPermissionsRequest request) {
         return superAdminService.updatePermissions(id, request.faceVerificationAttendance(), request.task());
+    }
+
+    @PutMapping("/companies/{id}/office-location")
+    public CompanyResponse updateOfficeLocation(@PathVariable Long id,
+            @Valid @RequestBody OfficeLocationRequest request) {
+        return superAdminService.updateOfficeLocation(id, request);
     }
 
     @GetMapping("/app-settings")

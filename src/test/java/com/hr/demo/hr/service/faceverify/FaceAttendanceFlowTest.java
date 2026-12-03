@@ -135,6 +135,46 @@ class FaceAttendanceFlowTest {
         verifyNoInteractions(python, files, faces);
     }
 
+    @Test void configuredOfficeRejectsMissingInvalidAndOutsideCoordinates() {
+        company.setOfficeLatitude(23.0);
+        company.setOfficeLongitude(72.0);
+        company.setOfficeRadiusMeters(100);
+
+        assertThatThrownBy(() -> attendance.checkIn(42L, 7L, null, null, null, image, "09:00:00", "2026-11-05"))
+                .hasMessageContaining("Enable GPS");
+        assertThatThrownBy(() -> attendance.checkIn(42L, 7L, Double.NaN, 72.0, null, image, "09:00:00", "2026-11-05"))
+                .hasMessageContaining("Enable GPS");
+        assertThatThrownBy(() -> attendance.checkIn(42L, 7L, 23.001, 72.0, null, image, "09:00:00", "2026-11-05"))
+                .hasMessageContaining("outside the office check-in radius (100 m)");
+        verify(records, never()).save(any());
+        verifyNoInteractions(python, files);
+    }
+
+    @Test void configuredOfficeAllowsFaceCheckInInsideRadiusWithVerifiedSelfie() {
+        company.setOfficeLatitude(23.0);
+        company.setOfficeLongitude(72.0);
+        company.setOfficeRadiusMeters(100);
+        enroll();
+        when(python.processVerify(image)).thenReturn(response(0, null));
+
+        var result = attendance.checkIn(42L, 7L, 23.0008, 72.0, null, image, "09:00:00", "2026-11-05");
+
+        assertThat(result.getFaceImageUrl()).isEqualTo("selfie.jpg");
+        verify(python).processVerify(image);
+        verify(records).save(any());
+    }
+
+    @Test void configuredOfficeAllowsDirectCheckInInsideRadius() {
+        company.setFaceVerificationAttendance(false);
+        company.setOfficeLatitude(23.0);
+        company.setOfficeLongitude(72.0);
+        company.setOfficeRadiusMeters(100);
+
+        assertThat(attendance.checkIn(42L, 7L, 23.0008, 72.0, null, null, "09:00:00", "2026-11-05")
+                .getLatitude()).isEqualTo(23.0008);
+        verify(records).save(any());
+    }
+
     @Test void enabledFacePermissionCannotBeBypassedWithAMissingSelfie() {
         company.setFaceVerificationAttendance(true);
         assertThatThrownBy(() -> attendance.checkIn(42L,7L,null,null,null,null,"09:00:00","2026-11-05"))

@@ -23,5 +23,9 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
     List<UserEntity> findByCompany_Id(Long companyId);
 
+    @EntityGraph(attributePaths = { "department", "designation" })
+    @org.springframework.data.jpa.repository.Query("SELECT u FROM UserEntity u WHERE u.company.id = :companyId")
+    List<UserEntity> findByCompanyIdWithOrg(@org.springframework.data.repository.query.Param("companyId") Long companyId);
+
     Optional<UserEntity> findByEmployeeId(String employeeId);
 }

@@ -21,6 +21,13 @@ public interface AttendanceRepository extends JpaRepository<AttendanceEntity, Lo
 
     List<AttendanceEntity> findByCompany_IdAndDateBetweenOrderByDateDesc(Long companyId, LocalDate start, LocalDate end);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = { "user", "user.designation" })
+    @org.springframework.data.jpa.repository.Query("SELECT a FROM AttendanceEntity a WHERE a.company.id = :companyId AND a.date BETWEEN :start AND :end ORDER BY a.date DESC, a.checkInTime DESC")
+    List<AttendanceEntity> findByCompanyIdAndDateBetweenWithUser(
+            @org.springframework.data.repository.query.Param("companyId") Long companyId,
+            @org.springframework.data.repository.query.Param("start") LocalDate start,
+            @org.springframework.data.repository.query.Param("end") LocalDate end);
+
     List<AttendanceEntity> findByUser_IdAndDateBetween(Long userId, LocalDate start, LocalDate end);
 
     long countByCompany_IdAndDateAndStatus(Long companyId, LocalDate date, String status);

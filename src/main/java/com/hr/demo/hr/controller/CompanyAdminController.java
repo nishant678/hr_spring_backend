@@ -10,7 +10,9 @@ import com.hr.demo.reaponse.CompanyResponse;
 import com.hr.demo.reaponse.UserResponse;
 import com.hr.demo.hr.repository.CompanyRepository;
 import com.hr.demo.hr.repository.UserRepository;
+import com.hr.demo.hr.service.CompanyDashboardService;
 import com.hr.demo.hr.service.UserService;
+import com.hr.demo.reaponse.CompanyDashboardResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -29,8 +31,19 @@ import java.util.List;
 public class CompanyAdminController {
 
     private final UserService userService;
+    private final CompanyDashboardService companyDashboardService;
     private final CompanyRepository companyRepository;
     private final UserRepository userRepository;
+
+    @GetMapping("/dashboard")
+    public ResponseEntity<ApiResponse<CompanyDashboardResponse>> getDashboard(
+            @RequestParam(defaultValue = "THIS_MONTH") String period) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        var response = companyDashboardService.getDashboard(user, period);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Company dashboard fetched", response));
+    }
 
     @PostMapping("/users")
     public ResponseEntity<ApiResponse<UserResponse>> addUser(@Valid @RequestBody AddCompanyUserRequest request) {
